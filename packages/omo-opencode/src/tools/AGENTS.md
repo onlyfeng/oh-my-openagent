@@ -32,7 +32,7 @@ Tools registered via [`createToolRegistry()`](../plugin/tool-registry.ts) in `sr
 | `create_goal`, `update_goal`, `get_goal` | `goal.enabled` | [`../hooks/goal/tools.ts`](../hooks/goal/tools.ts) (registered in `tool-registry-core-tools.ts`) |
 | 12 `team_*` tools: `team_create`, `team_delete`, `team_shutdown_request`, `team_approve_shutdown`, `team_reject_shutdown`, `team_send_message`, `team_task_create`, `team_task_list`, `team_task_update`, `team_task_get`, `team_status`, `team_list` (team lifecycle, async messaging, shared atomic-claim tasklist) | `team_mode.enabled: true` | `../features/team-mode/tools/` - see [`team-mode/AGENTS.md`](../features/team-mode/AGENTS.md) |
 
-## DELEGATION CATEGORIES (built-in 9)
+## DELEGATION CATEGORIES (built-in 8)
 
 `task` (delegate) selects model by category. Default category models live in provider-specific files under `src/tools/delegate-task/` and aggregate via `BUILTIN_CATEGORIES` in `builtin-categories.ts`. Authoritative fallback chains live in [`packages/model-core/src/category-model-requirements.ts`](../../../model-core/src/category-model-requirements.ts) `CATEGORY_MODEL_REQUIREMENTS`.
 
@@ -40,8 +40,7 @@ Tools registered via [`createToolRegistry()`](../plugin/tool-registry.ts) in `sr
 |----------|---------------|--------|
 | `visual-engineering` | anthropic/claude-fable-5-2 (max) | Visual design, UI/UX, frontend |
 | `ultrabrain` | openai/gpt-6.2-astra (max) | Hard logic / heavy reasoning; GPT-6 Astra-specific prompt append; single exact rung, gated on gpt-6.2-astra |
-| `deep-low` | openai/gpt-6.2-sol (medium) | Default deep lane: 3D graphics, computer use, browser use, backend, logic, algorithms, CAPTCHA solving, multimodal, autonomous multi-step work settleable from evidence; single exact rung, gated on gpt-6.2-sol (no Fast or older Sol) |
-| `deep-high` | openai/gpt-6.2-astra (high) | Escalation deep lane: the goal's central decision cannot be settled from evidence (trade-off, cross-boundary contract, no in-repo pattern, correctness argued from invariants); single rung, gated on gpt-6.2-astra |
+| `deep` | openai/gpt-6.2-astra (medium) | One autonomous goal whose mechanism must be traced before it changes; single exact rung, gated on the latest Astra. `deep-low` / `deep-high` are legacy names that load as `deep` |
 | `artistry` | anthropic/claude-fable-5-2 (max) | Creative / unconventional approaches |
 | `quick` | openai/gpt-6-luna-fast (low) | Trivial single-file changes |
 | `unspecified-low` | anthropic/claude-sonnet-5-5 (medium) | Moderate effort fallback |

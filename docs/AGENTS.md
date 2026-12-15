@@ -4,7 +4,7 @@
 
 ## OVERVIEW
 
-61 tracked files: 4 at docs root + 6 subdirectories (guide 16, reference 34, examples 3 JSONC, legal 2, templates 1, troubleshooting 1). Categorized by audience: user-facing guides + reference, troubleshooting, legal. `packages/web/` generates omo.dev docs content from this tree - `web-ci.yml` and `web-deploy.yml` both trigger on `docs/**`.
+68 tracked files: 4 at docs root + 7 subdirectories (guide 16, reference 39 pages + index, design 1, examples 3 JSONC, legal 2, templates 1, troubleshooting 1). Categorized by audience: user-facing guides + reference, troubleshooting, legal. `packages/web/` generates omo.dev docs content from this tree - `web-ci.yml` and `web-deploy.yml` both trigger on `docs/**`.
 
 ## STRUCTURE
 
@@ -14,7 +14,8 @@ docs/
 ├── i18n-glossary.md                   # Translation glossary for READMEs + packages/web/messages
 ├── model-capabilities-maintenance.md  # Refreshing the model-capabilities cache
 ├── guide/             # 16 tutorial-style user guides (indexed below; no own AGENTS.md)
-├── reference/         # 34 API/config/CLI/threat-model pages → reference/AGENTS.md
+├── reference/         # 39 API/config/CLI/threat-model pages + AGENTS.md index → reference/AGENTS.md
+├── design/            # 1 internal design doc (memory-sync-desktop-recover.md)
 ├── examples/          # 3 sample JSONC configs (default, coding-focused, planning-focused)
 ├── legal/             # privacy-policy.md + terms-of-service.md
 ├── templates/         # AGENTS.md.example - copyable project-rules template
@@ -27,6 +28,7 @@ docs/
 |------|----------|
 | User guides ([docs/guide/](guide)) | overview · install/installation/binary-install · migrating-from-opencode · orchestration · team-mode · senpi-task · computer-use · agents · agent-model-matching · keywords · telemetry · btw · workflows · desktop-updates |
 | Any reference page (config, CLI, daemon, threat models…) | [docs/reference/AGENTS.md](reference/AGENTS.md) - per-page index |
+| Internal design docs (e.g. memory-sync desktop recovery) | [docs/design/](design) |
 | The "why" manifesto | [docs/manifesto.md](manifesto.md) |
 | Changing a translated term | [docs/i18n-glossary.md](i18n-glossary.md) - edit the glossary first, then every translation |
 | Refreshing the model-capabilities cache | [docs/model-capabilities-maintenance.md](model-capabilities-maintenance.md) |
@@ -37,7 +39,7 @@ docs/
 
 ## CONVENTIONS
 
-- **CI matrix label:** pull requests run Linux only; adding `ci:full-matrix` (the one opt-in label; honored only for a platform-path diff or a PR body line `Platform-reason: <why>`) launches a separate run with optional `full-matrix / ...` checks that do not gate merge. Keep the label and push a commit or reopen the PR to run the full matrix in the required checks.
+- **CI matrix:** pull requests run the Linux checks only, unless they touch platform-sensitive code (#16456); every push to `dev` runs macOS and Windows too, and a red `dev` run is reverted automatically (`auto-revert.yml`).
 - **User-facing language only in `guide/` and `reference/`.** No `OmO` internal jargon without explanation.
 - **Path links** use the `file://` scheme so OpenCode renders them in TUI. Repository-relative links use the checkout-independent Markdown-file-relative form `file://./...`; paths outside the repository use absolute `file:///...` URIs.
 - **No HTML.** Markdown only. No `<details>` / `<summary>` (causes rendering issues in some terminals).
@@ -49,4 +51,4 @@ docs/
 
 - Never add a page to `reference/` without a `WHERE TO LOOK` entry in [docs/reference/AGENTS.md](reference/AGENTS.md); a new `guide/` page gets its entry HERE - `guide/` has no own AGENTS.md because `guide/agents.md` is a user-facing guide and a knowledge-base `AGENTS.md` would collide with it on case-insensitive filesystems.
 - Never paste agent-facing system prompts here. Those live in [`packages/omo-opencode/src/agents/`](../packages/omo-opencode/src/agents/) or [`packages/skills-loader-core/src/features/builtin-skills/`](../packages/skills-loader-core/src/features/builtin-skills/).
-- Never document changing config keys without also updating [`packages/omo-opencode/src/config/schema/`](../packages/omo-opencode/src/config/schema/) and re-running `bun run build:schema`.
+- Never document changing config keys without also updating [`packages/omo-opencode/src/config/schema/`](../packages/omo-opencode/src/config/schema/) and checking the generated schema with `bun run build:schema` (it writes `dist/`; never commit `assets/*.schema.json`, only the release writes them, #13256).

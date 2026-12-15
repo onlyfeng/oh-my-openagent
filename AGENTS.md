@@ -14,7 +14,7 @@ Any change wired into OpenCode (`packages/omo-opencode/`), Codex Light (`package
 
 ## WORKFLOW (BINDING)
 
-User-ordered patches run through the `work-with-pr` skill: explore first, plan on disk BEFORE editing, ultra-detailed todos, fresh task-owned worktree, PR worked until MERGED. Never hand-commit to `dev`. Resolve conflicts via `smart-rebase`. Hermetic gates before live QA: `bun run test:codex` (Codex side), `tsgo --noEmit -p packages/omo-senpi/tsconfig.json` + `bun run test:senpi` (Senpi side).
+User-ordered patches run through the `work-with-pr` skill: explore first, plan on disk BEFORE editing, ultra-detailed todos, fresh task-owned worktree, PR worked until MERGED. Never hand-commit to `dev`. Resolve conflicts via `smart-rebase`. Hermetic gates before live QA: `bun run test:codex` (Codex side), `bun check --no-script --all -p packages/omo-senpi/tsconfig.json` + `bun run test:senpi` (Senpi side).
 
 ## OVERVIEW
 
@@ -47,7 +47,7 @@ oh-my-openagent/                  # Bun monorepo, 44 workspaces / 59 packages; N
 | Task | Location | Notes |
 |------|----------|-------|
 | Add agent / hook / tool / feature | `packages/omo-opencode/src/{agents,hooks,tools,features}/` | `hooks/AGENTS.md` owns the 61-dir roster + 5-tier composition (58 HookNames) |
-| Config schema / loader / migration | `packages/omo-config-core/src/` + `omo-opencode/src/config/` | `assets/omo.schema.json` has a freshness test |
+| Config schema / loader / migration | `packages/omo-config-core/src/` + `omo-opencode/src/config/` | `assets/omo.schema.json` has a freshness test; `bun run build:schema` writes `dist/` - never commit `assets/*.schema.json`, only the release writes them (#13256) |
 | Task engine internals | `packages/senpi-task/src/` | per-dir AGENTS.md throughout (27 tree-wide); `dag/` = 69 files ~20.8k LOC |
 | Senpi components | `packages/omo-senpi/src/components/` | 41 source/support dirs; live QA drivers in `packages/omo-senpi/scripts/qa/` |
 | Desktop / computer-use | `crates/` + senpi-desktop-* + omo-computer-* | v2 ships, v3 in port; parity ledger via `script/computer-v3-guards.ts` |
@@ -123,9 +123,9 @@ bun run test:senpi                # Senpi adapter unit gate (live QA via senpi-q
 bun run test:desktop              # senpi-desktop vitest suites + cargo pinned-deps check
 bun run test:computer             # omo-computer v3 gate
 bun run build && bun run build:all  # ESM bundle + .d.ts + cli + schemas; + 12 generated platform launchers
-bun run build:schema              # assets/{omo,oh-my-opencode}.schema.json + dist copy
+bun run build:schema              # Write dist/omo.schema.json + dist/oh-my-opencode.schema.json (only the release writes assets/*.schema.json)
 bun run build:senpi-plugin        # Senpi Pi plugin bundle (chains ast-grep-mcp)
-bun run typecheck                 # tsgo --noEmit: root + script + every package (NOT tsc)
+bun run typecheck                 # bun check --no-script --all on the root project + typecheck:script + typecheck:packages + typecheck:skill-scripts (NOT tsc)
 bun run lint && bun run fmt:check && bun run knip:check
 cargo test --workspace --locked   # Rust suite; clippy: cargo clippy --workspace --all-targets --locked -- -D warnings
 bunx oh-my-openagent install | doctor | run <msg>   # wizard / diagnostics / non-interactive session
@@ -134,9 +134,8 @@ bunx oh-my-openagent mcp oauth login <server>       # tier-3 MCP OAuth (PKCE + D
 
 ## CI / PR POLICY (BINDING)
 
-- PRs target `dev` (PRs into `master` are hard-blocked). Merges are MERGE COMMITS (`gh pr merge <n> --merge --delete-branch`); never squash, never rebase-merge, never `--admin`. A red required check on `dev` is a base defect: root-fix it, rerun every check.
-- PRs run Linux-only unless the `ci:full-matrix` label is honored (platform-path diff, or a `Platform-reason:` line in the PR body); pushes and merge groups run the full OS matrix.
-- Review claim labels `will-review` / `in-review` block merge until the claimer reviews; `stale-review` means the PR needs a new claimer. Never hand-remove someone else's claim label.
+- PRs target `dev` (PRs into `master` are hard-blocked). Merges are MERGE COMMITS (`gh pr merge <n> --merge --delete-branch`); never squash, never rebase-merge, never `--admin`. A red `dev` push run is answered by `auto-revert.yml`'s revert PR: land the change again in a new PR that carries the fix; never revert the revert.
+- **CI matrix:** a pull request runs the light Linux checks (lint ratchet, typecheck, build, Linux root test parts, Linux Codex and Senpi compatibility) and merges once they are green; every push to `dev`/`master`, and the release's own dispatched run, runs the full matrix (Linux, macOS, Windows) - no label, PR body line, or branch name changes the matrix (#16077). Exception (#16456): a PR runs the full matrix before merge when its diff is unavailable or touches platform-sensitive code (`isPlatformSensitivePath` in `script/ci-fast-path.mjs`, or a hand-written source file importing `child_process`, calling `Bun.spawn`/`Bun.$`, branching on `process.platform`, or calling `rename`/`rm`/`unlink`/`symlink`/`link`/`chmod` from `node:fs`). A red `dev` push run is auto-reverted (`auto-revert.yml`).
 - `publish.yml` (manual dispatch): dual npm publish + `lazycodex-ai` alias + automatic Codex marketplace sync on every stable release; Darwin artifacts are signature-verified on Linux (`operator-darwin-verify.ts`) before publish.
 
 ## NOTES
@@ -146,3 +145,6 @@ bunx oh-my-openagent mcp oauth login <server>       # tier-3 MCP OAuth (PKCE + D
 - `tests/hashline/` exercises live paid models: run only from a disposable copy in an isolated environment.
 - Root `test-support/` is the shared helper layer; `packages/omo-senpi` and `packages/senpi-task` ship their own package-local `test-support/` dirs. Do not conflate.
 - Windows: tests use the `bunfig.win2.parallel.windows.toml` shard; `qa-docker.sh` exits 3, so QA runs via the skills' local scripts.
+- The daily model-capabilities refresh merges and auto-merges: `bun run build:model-capabilities` keeps hand-scoped entries and only adds or updates upstream entries (#10665), and the refresh PR merges itself once CI is green. See [`docs/model-capabilities-maintenance.md`](docs/model-capabilities-maintenance.md).
+- shared-skills sub-projects: 19 skills; `ultimate-browsing/engine` is a Python sub-project with own tests; `coding-agent-sessions` and `github` are strict TypeScript SDKs (`scripts/sdk.ts` + `cli.ts`).
+- Only the release-state PR writes `assets/omo.schema.json` and `assets/oh-my-opencode.schema.json` (its stamp runs `bun script/build-schema.ts assets`); the changelog gate refuses them in any other PR (#13256).

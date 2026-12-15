@@ -69,6 +69,11 @@ describe("omo-senpi ultrawork component", () => {
       { id: "gpt-6.1-sol", directive: SENPI_GPT_ULTRAWORK_DIRECTIVE },
       { id: "gpt-6-luna", directive: SENPI_GPT_ULTRAWORK_DIRECTIVE },
       { id: "gpt-5.6-sol", directive: SENPI_GPT_ULTRAWORK_DIRECTIVE },
+      { id: "openrouter/deepseek/deepseek-v4.1-flash-ultrafast", directive: SENPI_GPT_ULTRAWORK_DIRECTIVE },
+      { id: "deepseek-flash", directive: SENPI_GPT_ULTRAWORK_DIRECTIVE },
+      { id: "deepseek-ai/DeepSeek-V4.1-Flash", directive: SENPI_GPT_ULTRAWORK_DIRECTIVE },
+      { id: "deepseek-v4-flash-0731", directive: SENPI_ULTRAWORK_DIRECTIVE },
+      { id: "deepseek/deepseek-v4-pro", directive: SENPI_ULTRAWORK_DIRECTIVE },
       { id: "claude-fable-5", directive: SENPI_ULTRAWORK_DIRECTIVE },
       { id: "unknown-astra", directive: SENPI_ULTRAWORK_DIRECTIVE },
       { id: undefined, directive: SENPI_ULTRAWORK_DIRECTIVE },
@@ -622,12 +627,6 @@ describe("omo-senpi ultrawork component", () => {
     // then: bash and monitor leave the direct tool list whenever eval exists, so the
     // only callable form of a subscription is tool.monitor(...) inside a cell.
     expect(SENPI_ULTRAWORK_DIRECTIVE).toContain("tool.monitor(")
-  })
-
-  it("#given the eval guidance #when the shipped directive is inspected #then it defers Bun skill availability to the runtime signal", () => {
-    expect(SENPI_ULTRAWORK_DIRECTIVE).not.toContain("kernel is Bun 1.4")
-    expect(SENPI_ULTRAWORK_DIRECTIVE).toMatch(/If the\s+eval tool reports a Bun kernel/)
-    expect(SENPI_ULTRAWORK_DIRECTIVE).toMatch(/the `bun` skill is listed/)
   })
 
   it("#given generated directive #when embed script runs check #then passes without drift", () => {

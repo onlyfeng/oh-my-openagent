@@ -47,7 +47,7 @@ Colocated at `src/` root: 17 executable package-contract tests, not documentatio
 
 ```bash
 bun test packages/omo-senpi                                   # package suite
-tsgo --noEmit -p packages/omo-senpi/tsconfig.json             # typecheck
+bun check --no-script --all -p packages/omo-senpi/tsconfig.json   # typecheck
 bun run test:senpi                                            # full gate: build + stage + typecheck + tests
 ```
 

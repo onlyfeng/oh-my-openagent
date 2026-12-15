@@ -1,10 +1,10 @@
 # docs/reference/ - Reference Pages
 
-**Generated:** 2026-11-18 / c2691818a9 · Earned: score 23 (34 pages > 20; distinct genres; consumed by web CI). Per-page index lives here, not in `docs/AGENTS.md`.
+**Generated:** 2026-11-18 / c2691818a9 · Updated: 2026-12-15 · Earned: score 23 (39 pages > 20; distinct genres; consumed by web CI). Per-page index lives here, not in `docs/AGENTS.md`.
 
 ## OVERVIEW
 
-34 API / config / CLI / protocol / threat-model pages; the internal-engineering subset (threat models, RFCs, inventories) is design and ops documentation, not user docs.
+39 API / config / CLI / protocol / threat-model pages; the internal-engineering subset (threat models, RFCs, inventories) is design and ops documentation, not user docs.
 
 ## WHERE TO LOOK
 
@@ -15,9 +15,11 @@
 | [opencode-config.md](file://./opencode-config.md) | Config | LEGACY: `[opencode]` keys only the OpenCode edition reads (verbatim moves from configuration.md/features.md) |
 | [cli.md](file://./cli.md) | CLI | CLI command reference |
 | [omo-daemon.md](file://./omo-daemon.md) | CLI | Engine hosts per session, `omo daemon`, migration and rollback |
+| [omo-install-contract.md](file://./omo-install-contract.md) | CLI | Install contract for programs that ship omo: the receipt, installer inputs, `omo update` outcomes |
 | [omob-dev-binary.md](file://./omob-dev-binary.md) | CLI | `omob`: single-file dev binary built from latest mainline commits (`bun run omob`) |
 | [omo-thread.md](file://./omo-thread.md) | Threads | `omo thread` CLI + thread SDK; JSON shapes, exit codes, outbox contract |
 | [remote-sessions.md](file://./remote-sessions.md) | Threads | `omo remote`: verbs, states, command outcomes, device service install |
+| [omo-remote-sdk.md](file://./omo-remote-sdk.md) | Threads | `omo-ai/remote`: the importable remote SDK for scripts (members, typed errors, two-device check) |
 | [computer.md](file://./computer.md) | Security | Native `computer` tool contract |
 | [computer-stop-authority.md](file://./computer-stop-authority.md) | Security | Protected computer-use stop authority design (#10238, revision 2, local admission slice) |
 | [computer-run-sandbox-threat-model.md](file://./computer-run-sandbox-threat-model.md) | Security | `computer.run` QuickJS sandbox threat model + compatibility matrix |
@@ -25,6 +27,7 @@
 | [desktop-attach-threat-model.md](file://./desktop-attach-threat-model.md) | Security | Desktop engine attach and `--serve` multi-connection threat model |
 | [keychain-helper-custody-threat-model.md](file://./keychain-helper-custody-threat-model.md) | Security | macOS keychain helper custody (where the helper runs, what the ACL trusts) |
 | [engine-trust-user-namespaces.md](file://./engine-trust-user-namespaces.md) | Security | Engine trust under user namespaces: bwrap sandbox + inode attestation - design, under review |
+| [omo-sdk-authority-and-custody.md](file://./omo-sdk-authority-and-custody.md) | Security | omo SDK authority and credential custody: principals by capability, custody, revocation, audit (security design, under review) |
 | [features.md](file://./features.md) | Product | Feature-by-feature reference (1,212 lines) |
 | [monitor.md](file://./monitor.md) | Product | Monitor tool reference |
 | [mass-ulw-protocol.md](file://./mass-ulw-protocol.md) | Product | mass-ULW dag protocol: events, catch-up, overflow |
@@ -32,6 +35,7 @@
 | [codex-telemetry.md](file://./codex-telemetry.md) | Telemetry | Codex telemetry internals |
 | [release-process.md](file://./release-process.md) | Ops | Release process (`bun run typecheck` gate) |
 | [operator-built-darwin-release.md](file://./operator-built-darwin-release.md) | Ops | Operator-built darwin artifacts replacing hosted macOS legs; verification, provenance |
+| [emergency-chain.md](file://./emergency-chain.md) | Ops | Emergency chain senpi -> omo -> desktop (`bun script/emergency.ts`, steps, read-backs, resume) |
 | [changelog-fragments.md](file://./changelog-fragments.md) | Ops | Per-PR `changes/unreleased/<n>.md` fragments, migration, batches |
 | [omo-ai-publishing.md](file://./omo-ai-publishing.md) | Ops | npm publishing via GitHub Actions + npm OIDC ONLY |
 | [lazycodex-npm-reservation.md](file://./lazycodex-npm-reservation.md) | Ops | Claiming the lazycodex npm name through `publish.yml` |
@@ -44,6 +48,7 @@
 | [rules-injection-cross-module-comparison.md](file://./rules-injection-cross-module-comparison.md) | Internal | Rules-injector cross-module comparison |
 | [web-terminal-visual-qa.md](file://./web-terminal-visual-qa.md) | Internal | Real-pty + xterm.js visual QA helper (`script/qa/web-terminal-visual-qa.mjs`) |
 | [github-attachment-upload.md](file://./github-attachment-upload.md) | Internal | GitHub PR evidence attachments |
+| [omo-sdk-first-party-design.md](file://./omo-sdk-first-party-design.md) | Internal | Design: the omo SDK as the first-party surface (one core per domain, CLI/SDK/tool parity table, slices) |
 
 ## CONVENTIONS
 

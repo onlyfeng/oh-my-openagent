@@ -28,4 +28,4 @@ Npm package: `@oh-my-opencode/claude-code-compat-core` (private). 78 TS files (5
 - **Env allowlist:** The MCP loader expands `${VAR}` placeholders only for variables listed in `mcp_env_allowlist` (user-only, security). Implemented in `env-expander.ts` and `configure-allowed-env-vars.ts`.
 - **Scope filtering:** Both plugin and MCP loaders filter by scope (`user`/`project`/`local`). See `scope-filter.ts` in each loader dir.
 - **Plugin discovery:** `discovery.ts` re-exports `discoverInstalledPlugins` / `resolveActualInstallPath` / `loadPluginManifest`; see the plugin-loader [AGENTS.md](src/features/claude-code-plugin-loader/AGENTS.md) for the pipeline. `discovery.test.ts` (1,115 lines) is the package's largest test.
-- **Commands:** `bun run --filter @oh-my-opencode/claude-code-compat-core typecheck` (tsgo --noEmit) / `bun run --filter @oh-my-opencode/claude-code-compat-core test` (bun test src/*.test.ts src/**/*.test.ts).
+- **Commands:** `bun run --filter @oh-my-opencode/claude-code-compat-core typecheck` (`bun check --no-script --all -p tsconfig.json`) / `bun run --filter @oh-my-opencode/claude-code-compat-core test` (bun test src/*.test.ts src/**/*.test.ts).

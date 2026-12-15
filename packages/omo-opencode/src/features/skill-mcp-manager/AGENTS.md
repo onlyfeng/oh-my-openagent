@@ -16,7 +16,6 @@ Every non-test `.ts` file here is a ONE-LINE shim: `export * from "@oh-my-openco
 | `connection.ts` / `connection-type.ts` | client factory / transport detection |
 | `stdio-client.ts` / `http-client.ts` | transport factories |
 | `cleanup.ts` | idle cleanup + signal handlers |
-| `oauth-handler.ts` | OAuth token lifecycle |
 | `env-cleaner.ts` / `error-redaction.ts` | env filtering / secret masking |
 
 ## ROLE (tier 3 of the MCP system)
@@ -25,7 +24,7 @@ Per-session, skill-embedded MCP servers declared in SKILL.md YAML frontmatter. C
 
 ## LOCAL TESTS (the only real code here)
 
-`manager.test.ts`, `connection-race.test.ts`, `connection-env-vars.test.ts`, `disconnect-cleanup.test.ts`, `oauth-handler.test.ts`, `manager-oauth-retry.test.ts`, `http-client.test.ts`, `env-cleaner.test.ts`, `grant-observer.test.ts`, `env-policy-authority.test.ts`, `project-env-policy.test.ts`, `plugin-reload-mcp-survival.test.ts`.
+`manager.test.ts`, `connection-race.test.ts`, `connection-env-vars.test.ts`, `disconnect-cleanup.test.ts`, `http-client.test.ts`, `env-cleaner.test.ts`, `grant-observer.test.ts`, `env-policy-authority.test.ts`, `project-env-policy.test.ts`, `plugin-reload-mcp-survival.test.ts`.
 
 ## ANTI-PATTERNS
 

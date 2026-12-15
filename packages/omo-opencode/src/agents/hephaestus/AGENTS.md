@@ -11,7 +11,7 @@ Primary deep-worker agent (`const MODE: AgentMode = "primary"` in `agent.ts`): f
 | File | Role |
 |------|------|
 | `agent.ts` | `createHephaestusAgent`, `getHephaestusPrompt`, `getHephaestusPromptSource`, `hephaestusPromptMetadata`; re-exports `isHephaestusSupportedModel`, `UnsupportedHephaestusModelError` |
-| `model-support.ts` | Eligibility predicate, `UnsupportedHephaestusModelError`, `isStandaloneHephaestusPreset` (`STANDALONE_PRESETS` = `gpt-6.2`) |
+| `model-support.ts` | Eligibility predicate, `UnsupportedHephaestusModelError`, `isStandaloneHephaestusPreset` (`STANDALONE_PRESETS` = `gpt-6.2`, `gpt-6.3`) |
 | `gpt.ts` | OpenCode deep-worker role/context (GPT lane) |
 | `index.ts` | Barrel |
 | Tests | `agent.test.ts` (support/rejection, registration, transport aliases), `delegation-table-contract.test.ts`, `gpt-5-6-registration.test.ts`, `openai-fast-alias.test.ts` |
@@ -20,8 +20,8 @@ Primary deep-worker agent (`const MODE: AgentMode = "primary"` in `agent.ts`): f
 
 - Model content comes only from Senpi through `../native-model-prompt.ts`; `gpt.ts` retains the OpenCode deep-worker role and context. No local Native model-core copies.
 - The role delegation table permits explore, librarian, and oracle only. Planning agents are excluded (`agent.ts` filters `availableAgents` to those three names).
-- On a Native preset that is the whole deep-work prompt by itself (`gpt-6.2`, `isStandaloneHephaestusPreset` in `model-support.ts`) no role is appended: the prompt is the framed core alone (#14186). The role still rides in the frame context, so a per-request model switch drops it for GPT-6.2 and restores it for every other supported model.
-- The refusal-is-final rule is stated once by the frame for every agent that carries it: by the model core when the core already states it, immediately after the core otherwise (`composeNativeAgentPrompt` in `../native-model-prompt.ts`; frame field in `../native-prompt-frame.ts`).
+- On a Native preset that is the whole deep-work prompt by itself (`gpt-6.2`, `gpt-6.3`; `isStandaloneHephaestusPreset` in `model-support.ts`) no role is appended: the prompt is the framed core alone (#14186). The role still rides in the frame context, so a per-request model switch drops it for those presets and restores it for every other supported model.
+- The refusal-is-final rule is stated once by the frame for every agent that carries it: by the model core when the core already states it (a rule-table preset reports `refusal-is-final` in `renderedRuleIds`; any other core is matched by the shared text), immediately after the core otherwise (`composeNativeAgentPrompt` in `../native-model-prompt.ts`; frame field in `../native-prompt-frame.ts`), so it survives without the role.
 
 ## ANTI-PATTERNS
 

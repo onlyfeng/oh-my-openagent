@@ -4,7 +4,7 @@
 
 ## OVERVIEW
 
-35 non-test schema files composing `OhMyOpenCodeConfigSchema` (plus `schema/internal/permission.ts` for shared internal helpers). Zod v4 validation with `safeParse()`. All fields optional; omitted fields use defaults from the schema. Auto-emitted via `bun run build:schema` to `dist/oh-my-opencode.schema.json` (root `package.json` export `./schema.json`). Two schema files are shims over core packages; `schema/core-schema-parity.test.ts` is the drift guard keeping the adapter schema in field parity with `@oh-my-opencode/omo-config-core` for the keys core owns (`permission`, `prompt_append`, full category parity).
+35 non-test schema files composing `OhMyOpenCodeConfigSchema` (plus `schema/internal/permission.ts` for shared internal helpers). Zod v4 validation with `safeParse()`. All fields optional; omitted fields use defaults from the schema. `bun run build:schema` emits it to `dist/oh-my-opencode.schema.json` (root `package.json` export `./schema.json`); the committed `assets/oh-my-opencode.schema.json` is written only by the release (#13256). Two schema files are shims over core packages; `schema/core-schema-parity.test.ts` is the drift guard keeping the adapter schema in field parity with `@oh-my-opencode/omo-config-core` for the keys core owns (`permission`, `prompt_append`, full category parity).
 
 ## SCHEMA TREE
 
@@ -72,5 +72,5 @@ When `enabled: true`: 12 `team_*` tools register (`tool-registry.ts` `teamModeTo
 2. Add field to `oh-my-opencode-config.ts` root schema
 3. Reference via `z.infer<typeof YourSchema>` for the TypeScript type
 4. Access in handlers via `pluginConfig.{field_name}` (snake_case JSON, snake_case TS field)
-5. Run `bun run build:schema` to regenerate `dist/oh-my-opencode.schema.json`
+5. Run `bun run build:schema` to regenerate `dist/oh-my-opencode.schema.json`; never commit `assets/oh-my-opencode.schema.json` - only the next release writes it (#13256)
 6. If the field is one core owns (`permission`, `prompt_append`, category keys), extend BOTH schemas - `schema/core-schema-parity.test.ts` fails on drift.
