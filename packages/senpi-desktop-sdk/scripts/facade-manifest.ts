@@ -1,8 +1,7 @@
 // Builds facade-manifest.json from the TSDoc of src/facade.ts. Each tagged interface method becomes one entry:
 // `Interface.method`, its parameters and return type as written, and its `@tier`, `@policy` and `@wire` tags.
 // The parser accepts only the shapes facade.ts uses (interface bodies of doc comments, properties and method
-// signatures, members ended by a semicolon or a line break) and throws on anything else, so an unsupported edit
-// fails generation instead of dropping a method.
+// signatures) and throws on anything else, so an unsupported edit fails generation instead of dropping a method.
 import { ENGINE_METHODS, ENGINE_NOTIFICATIONS } from "@oh-my-opencode/senpi-desktop-protocol"
 
 const FACADE_SOURCE = "packages/senpi-desktop-sdk/src/facade.ts"
@@ -37,10 +36,9 @@ const WIRE_NAMES: ReadonlySet<string> = new Set([...ENGINE_METHODS, ...ENGINE_NO
 
 const OPEN = new Set(["(", "[", "{", "<"])
 const CLOSE = new Set([")", "]", "}", ">"])
-const MEMBER_SEPARATORS = ";\n\r"
 
-/** Splits `text` at any `separators` character outside brackets; the `>` of `=>` is not a bracket. */
-function splitTopLevel(text: string, separators: string): string[] {
+/** Splits `text` at `separator` characters outside brackets; the `>` of `=>` is not a bracket. */
+function splitTopLevel(text: string, separator: string): string[] {
   const parts: string[] = []
   let depth = 0
   let start = 0
@@ -49,7 +47,7 @@ function splitTopLevel(text: string, separators: string): string[] {
     if (char === ">" && text[index - 1] === "=") continue
     if (OPEN.has(char)) depth += 1
     else if (CLOSE.has(char)) depth -= 1
-    else if (separators.includes(char) && depth === 0) {
+    else if (char === separator && depth === 0) {
       parts.push(text.slice(start, index))
       start = index + 1
     }
@@ -145,17 +143,39 @@ function members(body: string, owner: string): { readonly text: string; readonly
       continue
     }
     if (rest.startsWith("//") || rest.startsWith("/*")) throw new Error(`${owner}: only doc comments are supported`)
-    const [text] = splitTopLevel(rest, MEMBER_SEPARATORS)
-    if (text === undefined) throw new Error(`${owner}: unterminated member`)
-    const end = rest.indexOf(text) + text.length
-    const terminator = rest[end] ?? ""
-    if (terminator !== "" && !MEMBER_SEPARATORS.includes(terminator)) {
-      throw new Error(`${owner}: member ${JSON.stringify(text)} must end with ';' or a line break`)
-    }
+    const end = memberEnd(rest)
+    const text = rest.slice(0, end).trim()
+    if (text.length === 0) throw new Error(`${owner}: empty member`)
     found.push({ text: text.replace(/\s+/g, " "), doc })
     doc = undefined
-    rest = rest.slice(end + (terminator === "" ? 0 : 1))
+    rest = rest.slice(end + 1)
   }
+}
+
+/** A member that can follow a line break: a doc comment, or a name that opens a method, property or generic. */
+const MEMBER_START = /^(?:\/\*\*|readonly\s|[A-Za-z_$][\w$]*\??\s*[(:<])/
+/** A line that ends with one of these continues the member on the next line (a wrapped union, intersection or type). */
+const CONTINUES = /[|&,:=(<]$/
+
+/**
+ * The index of the separator that ends the first member of `text`: a top-level `;`, or a top-level line break followed
+ * by the next member. The formatter writes interface members without semicolons (#16872), so both forms are accepted.
+ */
+function memberEnd(text: string): number {
+  let depth = 0
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index] ?? ""
+    if (char === ">" && text[index - 1] === "=") continue
+    if (OPEN.has(char)) depth += 1
+    else if (CLOSE.has(char)) depth -= 1
+    else if (depth === 0 && char === ";") return index
+    else if (depth === 0 && char === "\n") {
+      const before = text.slice(0, index).trimEnd()
+      const after = text.slice(index + 1).trimStart()
+      if (before.length > 0 && !CONTINUES.test(before) && (after.length === 0 || MEMBER_START.test(after))) return index
+    }
+  }
+  return text.length
 }
 
 /** Every tagged method of every exported interface in `source`, in source order. */
